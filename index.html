@@ -24,22 +24,30 @@
     <script>
       (function () {
         var bootThemes = {
-          paper: { bg: "#F9FAFB", surface: "#FFFFFF", text: "#1F2937", dark: false },
-          night: { bg: "#111827", surface: "#1F2937", text: "#F9FAFB", dark: true },
-          forest: { bg: "#ECFDF5", surface: "#D1FAE5", text: "#064E3B", dark: false },
-          cyberpunk: { bg: "#0f0e17", surface: "#23212d", text: "#fffffe", dark: true },
-          terminal: { bg: "#000000", surface: "#171717", text: "#E5E5E5", dark: true },
-          sunset: { bg: "#FFF7ED", surface: "#FFEDD5", text: "#7C2D12", dark: false },
-          ocean: { bg: "#ECFEFF", surface: "#CFFAFE", text: "#083344", dark: false },
-          rose: { bg: "#FFF1F2", surface: "#FFE4E6", text: "#881337", dark: false },
-          dracula: { bg: "#282A36", surface: "#44475A", text: "#F8F8F2", dark: true },
-          matrix: { bg: "#020617", surface: "#020617", text: "#4ADE80", dark: true },
-          ember: { bg: "#1C1917", surface: "#292524", text: "#F5F5F4", dark: true }
+          paper: { bg: "#F9FAFB", surface: "#FFFFFF", text: "#1F2937", dark: false, counterpart: "night" },
+          night: { bg: "#111827", surface: "#1F2937", text: "#F9FAFB", dark: true, counterpart: "paper" },
+          forest: { bg: "#ECFDF5", surface: "#D1FAE5", text: "#064E3B", dark: false, counterpart: "matrix" },
+          matrix: { bg: "#020617", surface: "#020617", text: "#4ADE80", dark: true, counterpart: "forest" },
+          sunset: { bg: "#FFF7ED", surface: "#FFEDD5", text: "#7C2D12", dark: false, counterpart: "ember" },
+          ember: { bg: "#1C1917", surface: "#292524", text: "#F5F5F4", dark: true, counterpart: "sunset" },
+          ocean: { bg: "#ECFEFF", surface: "#CFFAFE", text: "#083344", dark: false, counterpart: "abyss" },
+          abyss: { bg: "#082F49", surface: "#0C4A6E", text: "#ECFEFF", dark: true, counterpart: "ocean" },
+          rose: { bg: "#FFF1F2", surface: "#FFE4E6", text: "#881337", dark: false, counterpart: "dracula" },
+          dracula: { bg: "#282A36", surface: "#44475A", text: "#F8F8F2", dark: true, counterpart: "rose" },
+          chalk: { bg: "#FAFAFA", surface: "#FFFFFF", text: "#171717", dark: false, counterpart: "terminal" },
+          terminal: { bg: "#000000", surface: "#171717", text: "#E5E5E5", dark: true, counterpart: "chalk" },
+          vapor: { bg: "#FDF2F8", surface: "#FCE7F3", text: "#1F1235", dark: false, counterpart: "cyberpunk" },
+          cyberpunk: { bg: "#0f0e17", surface: "#23212d", text: "#fffffe", dark: true, counterpart: "vapor" }
         };
         try {
+          var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           var raw = localStorage.getItem("kb_theme");
-          var key = raw ? JSON.parse(raw) : "paper";
-          var t = bootThemes[key] || bootThemes.paper;
+          var key = raw ? JSON.parse(raw) : (sysDark ? "night" : "paper");
+          var t = bootThemes[key] || (sysDark ? bootThemes.night : bootThemes.paper);
+          if (t.dark !== sysDark && bootThemes[t.counterpart]) {
+            key = t.counterpart;
+            t = bootThemes[key];
+          }
           var root = document.documentElement;
           root.style.setProperty("--bg", t.bg);
           root.style.setProperty("--surface", t.surface);
@@ -478,6 +486,8 @@
       const THEMES = {
         paper: {
           label: "Paper",
+          mode: "light",
+          counterpart: "night",
           hasBlobs: true,
           colors: {
             "--bg": "#F9FAFB",
@@ -495,6 +505,8 @@
 
         night: {
           label: "Night",
+          mode: "dark",
+          counterpart: "paper",
           hasBlobs: true,
           colors: {
             "--bg": "#111827",
@@ -512,6 +524,8 @@
 
         forest: {
           label: "Forest",
+          mode: "light",
+          counterpart: "matrix",
           hasBlobs: false,
           colors: {
             "--bg": "#ECFDF5",
@@ -527,112 +541,10 @@
           },
         },
 
-        cyberpunk: {
-          label: "Cyberpunk",
-          hasBlobs: false,
-          colors: {
-            "--bg": "#0f0e17",
-            "--surface": "#23212d",
-            "--surface-glass": "rgba(35, 33, 45, 0.95)",
-            "--text": "#fffffe",
-            "--muted": "#a7a9be",
-            "--border": "#ff8906",
-            "--accent": "#ff006e",
-            "--accent-fg": "#fffffe",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
-          },
-        },
-
-        // Replaced "Coffee" with "Terminal" (Dark)
-        terminal: {
-          label: "Terminal",
-          hasBlobs: false,
-          colors: {
-            "--bg": "#000000",
-            "--surface": "#171717",
-            "--surface-glass": "rgba(23, 23, 23, 0.9)",
-            "--text": "#E5E5E5",
-            "--muted": "#A3A3A3",
-            "--border": "#404040",
-            "--accent": "#FAFAFA",
-            "--accent-fg": "#000000",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
-          },
-        },
-
-        sunset: {
-          label: "Sunset",
-          hasBlobs: true,
-          colors: {
-            "--bg": "#FFF7ED",
-            "--surface": "#FFEDD5",
-            "--surface-glass": "rgba(255, 237, 213, 0.9)",
-            "--text": "#7C2D12",
-            "--muted": "#C2410C",
-            "--border": "#FDBA74",
-            "--accent": "#F97316",
-            "--accent-fg": "#FFFFFF",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-solarizedlight.min.css",
-          },
-        },
-
-        ocean: {
-          label: "Ocean",
-          hasBlobs: true,
-          colors: {
-            "--bg": "#ECFEFF",
-            "--surface": "#CFFAFE",
-            "--surface-glass": "rgba(207, 250, 254, 0.9)",
-            "--text": "#083344",
-            "--muted": "#0E7490",
-            "--border": "#67E8F9",
-            "--accent": "#0284C7",
-            "--accent-fg": "#FFFFFF",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
-          },
-        },
-
-        rose: {
-          label: "Rose",
-          hasBlobs: false,
-          colors: {
-            "--bg": "#FFF1F2",
-            "--surface": "#FFE4E6",
-            "--surface-glass": "rgba(255, 228, 230, 0.9)",
-            "--text": "#881337",
-            "--muted": "#BE123C",
-            "--border": "#FDA4AF",
-            "--accent": "#E11D48",
-            "--accent-fg": "#FFFFFF",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
-          },
-        },
-
-        // Replaced "Lavender" with "Dracula" (Dark)
-        dracula: {
-          label: "Dracula",
-          hasBlobs: true,
-          colors: {
-            "--bg": "#282A36",
-            "--surface": "#44475A",
-            "--surface-glass": "rgba(68, 71, 90, 0.9)",
-            "--text": "#F8F8F2",
-            "--muted": "#BD93F9",
-            "--border": "#6272A4",
-            "--accent": "#FF79C6",
-            "--accent-fg": "#282A36",
-            "--prism":
-              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
-          },
-        },
-
         matrix: {
           label: "Matrix",
+          mode: "dark",
+          counterpart: "forest",
           hasBlobs: true,
           colors: {
             "--bg": "#020617",
@@ -648,9 +560,29 @@
           },
         },
 
-        // Replaced "Desert" with "Ember" (Dark)
+        sunset: {
+          label: "Sunset",
+          mode: "light",
+          counterpart: "ember",
+          hasBlobs: true,
+          colors: {
+            "--bg": "#FFF7ED",
+            "--surface": "#FFEDD5",
+            "--surface-glass": "rgba(255, 237, 213, 0.9)",
+            "--text": "#7C2D12",
+            "--muted": "#C2410C",
+            "--border": "#FDBA74",
+            "--accent": "#F97316",
+            "--accent-fg": "#FFFFFF",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-solarizedlight.min.css",
+          },
+        },
+
         ember: {
           label: "Ember",
+          mode: "dark",
+          counterpart: "sunset",
           hasBlobs: true,
           colors: {
             "--bg": "#1C1917",
@@ -665,6 +597,175 @@
               "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
           },
         },
+
+        ocean: {
+          label: "Ocean",
+          mode: "light",
+          counterpart: "abyss",
+          hasBlobs: true,
+          colors: {
+            "--bg": "#ECFEFF",
+            "--surface": "#CFFAFE",
+            "--surface-glass": "rgba(207, 250, 254, 0.9)",
+            "--text": "#083344",
+            "--muted": "#0E7490",
+            "--border": "#67E8F9",
+            "--accent": "#0284C7",
+            "--accent-fg": "#FFFFFF",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
+          },
+        },
+
+        abyss: {
+          label: "Abyss",
+          mode: "dark",
+          counterpart: "ocean",
+          hasBlobs: true,
+          colors: {
+            "--bg": "#082F49",
+            "--surface": "#0C4A6E",
+            "--surface-glass": "rgba(12, 74, 110, 0.88)",
+            "--text": "#ECFEFF",
+            "--muted": "#67E8F9",
+            "--border": "#155E75",
+            "--accent": "#38BDF8",
+            "--accent-fg": "#082F49",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
+          },
+        },
+
+        rose: {
+          label: "Rose",
+          mode: "light",
+          counterpart: "dracula",
+          hasBlobs: false,
+          colors: {
+            "--bg": "#FFF1F2",
+            "--surface": "#FFE4E6",
+            "--surface-glass": "rgba(255, 228, 230, 0.9)",
+            "--text": "#881337",
+            "--muted": "#BE123C",
+            "--border": "#FDA4AF",
+            "--accent": "#E11D48",
+            "--accent-fg": "#FFFFFF",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
+          },
+        },
+
+        dracula: {
+          label: "Dracula",
+          mode: "dark",
+          counterpart: "rose",
+          hasBlobs: true,
+          colors: {
+            "--bg": "#282A36",
+            "--surface": "#44475A",
+            "--surface-glass": "rgba(68, 71, 90, 0.9)",
+            "--text": "#F8F8F2",
+            "--muted": "#BD93F9",
+            "--border": "#6272A4",
+            "--accent": "#FF79C6",
+            "--accent-fg": "#282A36",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
+          },
+        },
+
+        chalk: {
+          label: "Chalk",
+          mode: "light",
+          counterpart: "terminal",
+          hasBlobs: false,
+          colors: {
+            "--bg": "#FAFAFA",
+            "--surface": "#FFFFFF",
+            "--surface-glass": "rgba(255, 255, 255, 0.92)",
+            "--text": "#171717",
+            "--muted": "#525252",
+            "--border": "#D4D4D4",
+            "--accent": "#171717",
+            "--accent-fg": "#FAFAFA",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
+          },
+        },
+
+        terminal: {
+          label: "Terminal",
+          mode: "dark",
+          counterpart: "chalk",
+          hasBlobs: false,
+          colors: {
+            "--bg": "#000000",
+            "--surface": "#171717",
+            "--surface-glass": "rgba(23, 23, 23, 0.9)",
+            "--text": "#E5E5E5",
+            "--muted": "#A3A3A3",
+            "--border": "#404040",
+            "--accent": "#FAFAFA",
+            "--accent-fg": "#000000",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
+          },
+        },
+
+        vapor: {
+          label: "Vapor",
+          mode: "light",
+          counterpart: "cyberpunk",
+          hasBlobs: false,
+          colors: {
+            "--bg": "#FDF2F8",
+            "--surface": "#FCE7F3",
+            "--surface-glass": "rgba(252, 231, 243, 0.92)",
+            "--text": "#1F1235",
+            "--muted": "#9D174D",
+            "--border": "#FDBA74",
+            "--accent": "#DB2777",
+            "--accent-fg": "#FFFFFF",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism.min.css",
+          },
+        },
+
+        cyberpunk: {
+          label: "Cyberpunk",
+          mode: "dark",
+          counterpart: "vapor",
+          hasBlobs: false,
+          colors: {
+            "--bg": "#0f0e17",
+            "--surface": "#23212d",
+            "--surface-glass": "rgba(35, 33, 45, 0.95)",
+            "--text": "#fffffe",
+            "--muted": "#a7a9be",
+            "--border": "#ff8906",
+            "--accent": "#ff006e",
+            "--accent-fg": "#fffffe",
+            "--prism":
+              "https://cdn.jsdelivr.net/npm/prismjs/themes/prism-tomorrow.min.css",
+          },
+        },
+      };
+
+      const getSystemColorScheme = () =>
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+
+      const resolveThemeForMode = (key, targetMode) => {
+        const theme = THEMES[key];
+        if (!theme) return targetMode === "dark" ? "night" : "paper";
+        if (theme.mode === targetMode) return key;
+        if (theme.counterpart && THEMES[theme.counterpart]?.mode === targetMode) {
+          return theme.counterpart;
+        }
+        return targetMode === "dark" ? "night" : "paper";
       };
 
       const FONT_SIZES = {
@@ -1078,6 +1179,7 @@
         isOpen,
         onClose,
         currentTheme,
+        systemMode,
         onSetTheme,
         onImport,
         onExport,
@@ -1091,6 +1193,9 @@
         cacheRefreshState,
       }) => {
         if (!isOpen) return null;
+        const filteredThemes = Object.entries(THEMES).filter(
+          ([, theme]) => theme.mode === systemMode,
+        );
         return (
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in p-4"
@@ -1123,32 +1228,54 @@
                 </button>
               </div>
               <div className="mb-6">
-                <label className="block text-xs uppercase tracking-wider font-semibold text-t-muted mb-2.5">
-                  Theme
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.entries(THEMES).map(([key, theme]) => (
-                    <button
-                      key={key}
-                      onClick={() => onSetTheme(key)}
-                      className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-between gap-2 border ${currentTheme === key ? "bg-t-accent text-t-accent-fg border-t-accent shadow-sm" : "bg-t-bg text-t-text hover:bg-t-border/60 border-t-border/70"}`}
-                    >
-                      <span className="flex items-center gap-2 truncate">
-                        <span
-                          className="w-4 h-4 rounded-full border border-black/15 shrink-0 flex items-center justify-center"
-                          style={{ background: theme.colors["--bg"] }}
-                        >
-                          <span
-                            className="w-2 h-2 rounded-full"
-                            style={{ background: theme.colors["--accent"] }}
-                          />
-                        </span>
-                        <span className="truncate">{theme.label}</span>
-                      </span>
-                      {currentTheme === key && <Icon name="check" size={14} />}
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className="text-xs uppercase tracking-wider font-semibold text-t-muted">
+                    Theme
+                  </label>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-t-bg border border-t-border text-t-muted capitalize">
+                    <Icon
+                      name={systemMode === "dark" ? "moon" : "sun"}
+                      size={11}
+                      className="text-t-accent"
+                    />
+                    System: {systemMode}
+                  </span>
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {filteredThemes.map(([key, theme]) => {
+                    const pairLabel = THEMES[theme.counterpart]?.label;
+                    return (
+                      <button
+                        key={key}
+                        onClick={() => onSetTheme(key)}
+                        title={
+                          pairLabel
+                            ? `Pairs with ${pairLabel} in ${systemMode === "dark" ? "light" : "dark"} mode`
+                            : theme.label
+                        }
+                        className={`px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-between gap-2 border ${currentTheme === key ? "bg-t-accent text-t-accent-fg border-t-accent shadow-sm" : "bg-t-bg text-t-text hover:bg-t-border/60 border-t-border/70"}`}
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <span
+                            className="w-4 h-4 rounded-full border border-black/15 shrink-0 flex items-center justify-center"
+                            style={{ background: theme.colors["--bg"] }}
+                          >
+                            <span
+                              className="w-2 h-2 rounded-full"
+                              style={{ background: theme.colors["--accent"] }}
+                            />
+                          </span>
+                          <span className="truncate">{theme.label}</span>
+                        </span>
+                        {currentTheme === key && <Icon name="check" size={14} />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-[11px] text-t-muted">
+                  Showing {systemMode} themes. Automatically switches to the paired{" "}
+                  {systemMode === "dark" ? "light" : "dark"} theme when your system changes.
+                </p>
               </div>
               <div className="mb-6">
                 <label className="block text-xs uppercase tracking-wider font-semibold text-t-muted mb-2.5">
@@ -1304,21 +1431,47 @@
             return fallback;
           }
         };
-        const [themeKey, setThemeKey] = useState(() =>
-          loadSetting("kb_theme", "paper"),
-        );
+        const [systemMode, setSystemMode] = useState(getSystemColorScheme);
+        const [themeKey, setThemeKey] = useState(() => {
+          const mode = getSystemColorScheme();
+          const saved = loadSetting("kb_theme", mode === "dark" ? "night" : "paper");
+          return resolveThemeForMode(saved, mode);
+        });
         const [fontSize, setFontSize] = useState(() =>
           loadSetting("kb_fontSize", "medium"),
         );
         const [searchQuery, setSearchQuery] = useState("");
         const searchInputRef = useRef(null);
 
-        const [blobAnimationEnabled, setBlobAnimationEnabled] = useState(() =>
-          loadSetting(
+        const [blobAnimationEnabled, setBlobAnimationEnabled] = useState(() => {
+          const mode = getSystemColorScheme();
+          const initialTheme = resolveThemeForMode(
+            loadSetting("kb_theme", mode === "dark" ? "night" : "paper"),
+            mode,
+          );
+          return loadSetting(
             "kb_blobAnimation",
-            THEMES[loadSetting("kb_theme", "paper")].hasBlobs,
-          ),
-        );
+            THEMES[initialTheme]?.hasBlobs ?? true,
+          );
+        });
+
+        useEffect(() => {
+          if (!window.matchMedia) return;
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          const handleChange = (e) => {
+            const nextMode = e.matches ? "dark" : "light";
+            setSystemMode(nextMode);
+            setThemeKey((prev) => resolveThemeForMode(prev, nextMode));
+          };
+          handleChange(mq);
+          if (mq.addEventListener) {
+            mq.addEventListener("change", handleChange);
+            return () => mq.removeEventListener("change", handleChange);
+          } else {
+            mq.addListener(handleChange);
+            return () => mq.removeListener(handleChange);
+          }
+        }, []);
 
         const [timerSeconds, setTimerSeconds] = useState(0);
         const [timerRunning, setTimerRunning] = useState(true);
@@ -1463,19 +1616,13 @@
         }, [activeTopicId, editMode, tempTopicData, topics, viewPath]);
 
         useEffect(() => {
-          const theme = THEMES[themeKey];
+          const theme = THEMES[themeKey] || THEMES.paper;
           const root = document.documentElement;
           Object.entries(theme.colors).forEach(([key, val]) => {
             if (key !== "--prism") root.style.setProperty(key, val);
           });
           document.getElementById("prism-theme").href = theme.colors["--prism"];
-          const isDarkTheme =
-            themeKey === "night" ||
-            themeKey === "cyberpunk" ||
-            themeKey === "dracula" ||
-            themeKey === "matrix" ||
-            themeKey === "terminal" ||
-            themeKey === "ember";
+          const isDarkTheme = theme.mode === "dark";
           const mermaidTheme = isDarkTheme ? "dark" : "default";
           if (window.mermaid) {
             mermaid.initialize({ startOnLoad: false, theme: mermaidTheme });
@@ -3161,6 +3308,7 @@
               isOpen={settingsOpen}
               onClose={() => setSettingsOpen(false)}
               currentTheme={themeKey}
+              systemMode={systemMode}
               onSetTheme={setThemeKey}
               fontSize={fontSize}
               onSetFontSize={setFontSize}
